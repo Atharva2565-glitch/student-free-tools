@@ -2,6 +2,10 @@
 
 Free forever, no signup, nothing to install — six everyday tools every student needs, in one page. Everything runs locally in your browser (your entries are saved only in your own `localStorage`).
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-2ea44f?style=for-the-badge)](https://atharva2565-glitch.github.io/student-free-tools/)
+[![GitHub Stars](https://img.shields.io/github/stars/Atharva2565-glitch/student-free-tools?style=for-the-badge)](https://github.com/Atharva2565-glitch/student-free-tools/stargazers)
+![License](https://img.shields.io/github/license/Atharva2565-glitch/student-free-tools?style=for-the-badge)
+
 ![CGPA calculator with sample subjects (Maths 85, Physics 72, CS 91, English 64) showing SGPA 8.62](docs/screenshot.png)
 
 **Live demo:** https://atharva2565-glitch.github.io/student-free-tools/
@@ -56,6 +60,10 @@ docs/        # screenshot used above
 ## Tech
 
 HTML · CSS · Vanilla JavaScript (WebCrypto, Canvas) — no dependencies.
+
+## ⭐ Star this repo
+
+If one of these tools saved you time, a star helps other students find this page — thank you!
 
 ## Author
 
