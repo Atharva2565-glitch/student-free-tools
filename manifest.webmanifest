@@ -1,0 +1,15 @@
+{
+  "name": "Student Free Tools Hub",
+  "short_name": "Free Tools",
+  "description": "CGPA calculator, CGPA to percentage converter, attendance and percentage calculators, QR and password generators, EMI calculator and word counter. Free, no signup, runs in your browser.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#eef6ff",
+  "theme_color": "#0369a1",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -4,21 +4,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0369a1">
-    <meta name="description" content="Student Free Tools Hub — free forever, no signup: CGPA calculator, attendance calculator, QR generator, password generator, EMI calculator and word counter. Everything runs in your browser.">
+    <meta name="description" content="Student Free Tools Hub — free forever, no signup: CGPA calculator, CGPA to percentage converter, marks-needed planner, attendance calculator, percentage calculator, QR generator, password generator, EMI calculator and word counter. Everything runs in your browser.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230369a1'/%3E%3Ctext x='32' y='45' font-family='monospace' font-size='30' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
-    <title>Student Free Tools Hub — CGPA, Attendance, QR, Password, EMI &amp; Word Counter</title>
+    <link rel="canonical" href="https://atharva2565-glitch.github.io/student-free-tools/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Student Free Tools Hub">
+    <meta property="og:title" content="Student Free Tools Hub — CGPA, Percentage, Attendance, QR, EMI &amp; More (Free)">
+    <meta property="og:description" content="Free student calculators that run in your browser: CGPA/SGPA, CGPA to percentage converter, marks-needed planner, attendance, percentage, EMI, QR, password generator and word counter. No signup — your numbers never leave this tab.">
+    <meta property="og:url" content="https://atharva2565-glitch.github.io/student-free-tools/">
+    <meta property="og:image" content="https://atharva2565-glitch.github.io/student-free-tools/docs/social-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Student Free Tools Hub — CGPA, Percentage, Attendance, QR, EMI &amp; More (Free)">
+    <meta name="twitter:description" content="Free forever, no signup. CGPA, percentage, attendance, EMI calculators and more — everything runs locally in your browser.">
+    <meta name="twitter:image" content="https://atharva2565-glitch.github.io/student-free-tools/docs/social-preview.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>Student Free Tools Hub — CGPA Calculator, CGPA to Percentage, Attendance, EMI &amp; More</title>
     <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Student Free Tools Hub",
+          "url": "https://atharva2565-glitch.github.io/student-free-tools/",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Any (web browser)",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "description": "Free student tools that run locally in the browser: CGPA/SGPA calculator with a marks-needed planner, CGPA to percentage converter, attendance calculator, percentage calculator, QR and password generators, EMI calculator and word counter."
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            { "@type": "Question", "name": "How is CGPA calculated?", "acceptedAnswer": { "@type": "Answer", "text": "Multiply each subject's grade points by its credits, add them up, and divide by total credits. That gives the SGPA for a semester; combining all semesters the same way gives the CGPA." } },
+            { "@type": "Question", "name": "How do I convert CGPA to percentage?", "acceptedAnswer": { "@type": "Answer", "text": "Many universities use Percentage = CGPA x 9.5. Some (like VTU) use Percentage = (CGPA - 0.75) x 9.5. Formulas vary, so always check your university's official conversion." } },
+            { "@type": "Question", "name": "How many marks do I need to reach my target CGPA?", "acceptedAnswer": { "@type": "Answer", "text": "Use the marks-needed planner in the CGPA tab: enter your current CGPA, completed credits, this semester's credits and your target. It calculates the SGPA you need this semester. Needed SGPA = (Target x TotalCredits - CurrentCGPA x CompletedCredits) / ThisSemesterCredits." } },
+            { "@type": "Question", "name": "How many classes can I miss and stay above 75% attendance?", "acceptedAnswer": { "@type": "Answer", "text": "Classes you can miss = floor(Attended / RequiredFraction - Total). The attendance calculator shows this instantly, plus how many classes in a row you must attend to reach your target." } },
+            { "@type": "Question", "name": "Is my data uploaded or stored on a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. All calculators run locally in your browser and entries are saved only in your own browser storage. The only external call is the QR image service when you generate a QR code." } }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
     <main class="shell">
         <header class="hero">
             <p class="eyebrow">Free forever · No signup · For every student</p>
             <h1>Student Free <span>Tools Hub</span></h1>
-            <p class="subtitle">Six everyday tools in one page. Everything runs locally in your browser — your numbers never leave this tab (except QR images, generated by a public QR API).</p>
+            <p class="subtitle">Eight everyday tools in one page. Everything runs locally in your browser — your numbers never leave this tab (except QR images, generated by a public QR API).</p>
         </header>
 
         <nav class="tool-tabs" aria-label="Choose a tool">
             <button type="button" class="tool-tab active" data-tool="cgpa">🎓 CGPA Calculator</button>
+            <button type="button" class="tool-tab" data-tool="convert">🔁 CGPA ↔ % Converter</button>
+            <button type="button" class="tool-tab" data-tool="percent">🧮 Percentage Calculator</button>
             <button type="button" class="tool-tab" data-tool="attendance">📅 Attendance</button>
             <button type="button" class="tool-tab" data-tool="qr">🔳 QR Generator</button>
             <button type="button" class="tool-tab" data-tool="password">🔐 Password Generator</button>
@@ -67,7 +109,120 @@
                     <small id="cgpaSub">including previous semesters</small>
                 </div>
             </div>
+            <div class="planner">
+                <h3>🎯 Marks-needed planner</h3>
+                <p class="panel-sub">Planning this semester? Enter where you stand and where you want to be — this shows the SGPA (and approx. average marks) you need this semester to hit your target overall CGPA.</p>
+                <div class="prev-row planner-row">
+                    <label>Current CGPA (out of 10)
+                        <input id="planCurrent" type="number" min="0" max="10" step="0.01" placeholder="8.0">
+                    </label>
+                    <label>Target overall CGPA
+                        <input id="planTarget" type="number" min="0" max="10" step="0.01" placeholder="8.3">
+                    </label>
+                    <label>Credits completed so far
+                        <input id="planDoneCredits" type="number" min="0" step="1" placeholder="60">
+                    </label>
+                    <label>This semester's credits
+                        <input id="planSemCredits" type="number" min="1" step="1" placeholder="20">
+                    </label>
+                </div>
+                <div class="result-grid">
+                    <div class="result-box main-result">
+                        <span>SGPA needed this semester</span>
+                        <b id="planNeededSgpa">—</b>
+                        <small id="planNeededSub"></small>
+                    </div>
+                    <div class="result-box">
+                        <span>Approx. average marks needed</span>
+                        <b id="planNeededMarks">—</b>
+                        <small id="planNeededMarksSub">using CGPA × 9.5 as a rough guide</small>
+                    </div>
+                </div>
+                <p class="fine-print">Formula: Needed SGPA = (Target × Total credits − Current CGPA × Completed credits) ÷ This semester's credits. Marks estimate uses the common ×9.5 conversion — your university's scale may differ.</p>
+            </div>
             <p class="fine-print">Grade scale: 90+ → O (10) · 80+ → A+ (9) · 70+ → A (8) · 60+ → B+ (7) · 50+ → B (6) · 40+ → C (5) · below 40 → F (0). Your university may differ slightly.</p>
+        </section>
+
+        <!-- ============ CGPA <-> PERCENTAGE CONVERTER ============ -->
+        <section class="card tool-panel" id="panel-convert" aria-label="CGPA to percentage converter" hidden>
+            <div class="panel-head">
+                <h2>🔁 CGPA ↔ Percentage Converter</h2>
+                <div class="seg small-seg" role="group" aria-label="Conversion direction">
+                    <button type="button" id="convModeCgpaBtn" class="active">CGPA → %</button>
+                    <button type="button" id="convModePctBtn">% → CGPA</button>
+                </div>
+            </div>
+            <p class="panel-sub">Convert CGPA (out of 10) to percentage and back — two formulas Indian universities commonly use, so pick the one your university follows.</p>
+            <div class="prev-row planner-row">
+                <label><span id="convInputLabel">CGPA (0–10)</span>
+                    <input id="convValue" type="number" step="0.01" value="8.5" placeholder="8.5">
+                </label>
+                <label>Formula
+                    <select id="convFormula">
+                        <option value="mult" selected>CGPA × 9.5 (most common)</option>
+                        <option value="vtu">(CGPA − 0.75) × 9.5 (VTU method)</option>
+                    </select>
+                </label>
+            </div>
+            <div class="result-grid">
+                <div class="result-box main-result">
+                    <span id="convResultLabel">Your percentage</span>
+                    <b id="convResult">—</b>
+                    <small id="convSub"></small>
+                </div>
+            </div>
+            <div class="row-actions">
+                <button type="button" class="btn ghost" id="convCopyBtn">Copy result</button>
+                <a class="btn ghost" id="convShareBtn" href="https://wa.me/?text=" target="_blank" rel="noreferrer">Share on WhatsApp</a>
+            </div>
+            <p class="fine-print">Universities differ: some use ×9.5, some use (CGPA − 0.75) × 9.5, some have their own table. Always confirm with your university's official conversion before using it on documents.</p>
+        </section>
+
+        <!-- ============ PERCENTAGE CALCULATOR ============ -->
+        <section class="card tool-panel" id="panel-percent" aria-label="Percentage calculator" hidden>
+            <h2>🧮 Percentage Calculator</h2>
+            <p class="panel-sub">Marks percentage from obtained/total marks — plus percentage increase or decrease between two values.</p>
+            <h3 class="subh3">Marks percentage</h3>
+            <div class="prev-row planner-row">
+                <label>Marks obtained
+                    <input id="pctObtained" type="number" min="0" step="1" placeholder="456">
+                </label>
+                <label>Total marks
+                    <input id="pctTotal" type="number" min="1" step="1" placeholder="500">
+                </label>
+            </div>
+            <div class="result-grid">
+                <div class="result-box main-result">
+                    <span>Your percentage</span>
+                    <b id="pctValue">—</b>
+                    <small id="pctGradeSub"></small>
+                </div>
+                <div class="result-box">
+                    <span>Obtained / Total</span>
+                    <b id="pctFraction">—</b>
+                    <small>marks you scored, out of total</small>
+                </div>
+            </div>
+            <h3 class="subh3">Percentage increase / decrease</h3>
+            <div class="prev-row planner-row">
+                <label>Old value
+                    <input id="chgOld" type="number" step="any" placeholder="400">
+                </label>
+                <label>New value
+                    <input id="chgNew" type="number" step="any" placeholder="456">
+                </label>
+            </div>
+            <div class="result-grid">
+                <div class="result-box main-result">
+                    <span>Percentage change</span>
+                    <b id="chgValue">—</b>
+                    <small id="chgSub"></small>
+                </div>
+            </div>
+            <div class="row-actions">
+                <button type="button" class="btn ghost" id="pctCopyBtn">Copy results</button>
+            </div>
+            <p class="fine-print">Division labels (Distinction / First / Second / Pass) follow a common Indian pattern and are only approximate — your board/university may use different bands.</p>
         </section>
 
         <!-- ============ ATTENDANCE ============ -->
@@ -228,6 +383,34 @@
                 <div><span>Avg. sentence length</span><b id="wsAvgSentence">0</b></div>
                 <div><span>Longest word</span><b id="wsLongest">—</b></div>
             </div>
+        </section>
+
+        <section class="card faq" aria-label="Frequently asked questions">
+            <h2>Frequently asked questions</h2>
+            <details>
+                <summary>How is CGPA calculated?</summary>
+                <p>Multiply each subject's grade points by its credits, add them up, and divide by the total credits. Doing that for one semester gives SGPA; combining all semesters gives your overall CGPA. The calculator above does this automatically from marks or grade points.</p>
+            </details>
+            <details>
+                <summary>How do I convert CGPA to percentage?</summary>
+                <p>Many universities use Percentage = CGPA × 9.5. Some, like VTU, use Percentage = (CGPA − 0.75) × 9.5. The converter tab supports both — but formulas vary, so check your university's official conversion.</p>
+            </details>
+            <details>
+                <summary>How many marks do I need to reach my target CGPA?</summary>
+                <p>Use the marks-needed planner in the CGPA tab: enter your current CGPA, completed credits, this semester's credits and your target. Needed SGPA = (Target × Total credits − Current CGPA × Completed credits) ÷ This semester's credits.</p>
+            </details>
+            <details>
+                <summary>How many classes can I miss and stay above 75%?</summary>
+                <p>Classes you can safely miss = floor(Attended ÷ Required fraction − Total classes). The attendance calculator shows this instantly, plus how many classes in a row you'd need to attend to reach your target.</p>
+            </details>
+            <details>
+                <summary>Is my data uploaded or stored on a server?</summary>
+                <p>No. Everything runs locally in your browser and your entries are saved only in your own browser storage. Generated passwords are never stored. The only exception: QR images are created by a public QR API, so don't encode secrets in QR codes.</p>
+            </details>
+            <details>
+                <summary>Does it work offline?</summary>
+                <p>Yes — after your first visit the page works like an installed app, completely offline (except QR generation, which needs the QR service). Your calculator history stays on your device.</p>
+            </details>
         </section>
 
         <footer class="foot">

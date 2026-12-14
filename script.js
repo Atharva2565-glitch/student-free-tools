@@ -1,9 +1,11 @@
 /*
- * Student Free Tools Hub — six everyday tools, zero backend.
- * CGPA/SGPA calculator · Attendance calculator · QR generator ·
- * Password generator (WebCrypto) · EMI calculator · Word counter.
- * Inputs persist in localStorage (never passwords, never word text
- * beyond your own browser). QR images come from api.qrserver.com.
+ * Student Free Tools Hub — eight everyday tools, zero backend.
+ * CGPA/SGPA calculator + marks-needed planner · CGPA <-> percentage
+ * converter · Percentage calculator · Attendance calculator ·
+ * QR generator · Password generator (WebCrypto) · EMI calculator ·
+ * Word counter. Inputs persist in localStorage (never passwords,
+ * never word text beyond your own browser). QR images come from
+ * api.qrserver.com.
  */
 (function () {
   'use strict';
@@ -21,10 +23,13 @@
         attendance: p.attendance || null,
         emi: p.emi || null,
         pwOpts: p.pwOpts || null,
+        convert: p.convert || null,
+        planner: p.planner || null,
+        percent: p.percent || null,
         wordText: typeof p.wordText === 'string' ? p.wordText : ''
       };
     } catch (e) {
-      return { cgpa: null, attendance: null, emi: null, pwOpts: null, wordText: '' };
+      return { cgpa: null, attendance: null, emi: null, pwOpts: null, convert: null, planner: null, percent: null, wordText: '' };
     }
   }
 
@@ -719,6 +724,218 @@
     else showToast('Nothing to copy yet.');
   });
 
+  /* ================================================================
+     Marks-needed planner (inside CGPA panel)
+     Needed SGPA = (Target*(done+sem) - Current*done) / sem
+     ================================================================ */
+
+  var plannerState = store.planner || { current: 8.0, target: 8.3, done: 60, sem: 20 };
+
+  function calculatePlanner() {
+    var current = Number($('planCurrent').value);
+    var target = Number($('planTarget').value);
+    var done = Number($('planDoneCredits').value);
+    var sem = Number($('planSemCredits').value);
+    store.planner = { current: current, target: target, done: done, sem: sem };
+    saveStore();
+
+    var sgpaEl = $('planNeededSgpa');
+    var marksEl = $('planNeededMarks');
+    var valid = Number.isFinite(current) && current >= 0 && current <= 10 &&
+      Number.isFinite(target) && target >= 0 && target <= 10 &&
+      Number.isFinite(done) && done >= 0 &&
+      Number.isFinite(sem) && sem > 0;
+    if (!valid) {
+      sgpaEl.textContent = '—';
+      marksEl.textContent = '—';
+      $('planNeededSub').textContent = 'Check your numbers.';
+      $('planNeededMarksSub').textContent = 'using CGPA × 9.5 as a rough guide';
+      return null;
+    }
+
+    var needed = (target * (done + sem) - current * done) / sem;
+    if (needed <= 0) {
+      sgpaEl.textContent = '0.00';
+      $('planNeededSub').textContent = 'Target already secured mathematically';
+      marksEl.textContent = '0%';
+      $('planNeededMarksSub').textContent = 'nothing needed this semester';
+    } else if (needed > 10) {
+      var best = (current * done + 10 * sem) / (done + sem);
+      sgpaEl.textContent = needed.toFixed(2);
+      $('planNeededSub').textContent = 'Not possible — best reachable overall CGPA is ' + best.toFixed(2);
+      marksEl.textContent = '—';
+      $('planNeededMarksSub').textContent = 'target is out of reach this semester';
+    } else {
+      sgpaEl.textContent = needed.toFixed(2);
+      $('planNeededSub').textContent = pointsToLetter(needed) + ' average grade point needed';
+      marksEl.textContent = (needed * 9.5).toFixed(1) + '%';
+      $('planNeededMarksSub').textContent = 'approx. average marks (needed SGPA × 9.5)';
+    }
+    return needed;
+  }
+
+  ['planCurrent', 'planTarget', 'planDoneCredits', 'planSemCredits'].forEach(function (id) {
+    $(id).addEventListener('input', calculatePlanner);
+  });
+
+  /* ================================================================
+     CGPA <-> percentage converter
+     mult: % = CGPA * 9.5 | vtu: % = (CGPA - 0.75) * 9.5
+     ================================================================ */
+
+  var convState = store.convert || { mode: 'cgpa', value: 8.5, formula: 'mult' };
+  var lastConvPlain = '';
+
+  function numLabel(n) {
+    return String(Math.round(Number(n) * 100) / 100);
+  }
+
+  function calculateConverter() {
+    var mode = convState.mode;
+    var formula = $('convFormula').value;
+    convState.formula = formula;
+    var v = Number($('convValue').value);
+    convState.value = v;
+    store.convert = convState;
+    saveStore();
+
+    $('convModeCgpaBtn').classList.toggle('active', mode === 'cgpa');
+    $('convModePctBtn').classList.toggle('active', mode === 'pct');
+    $('convInputLabel').textContent = mode === 'cgpa' ? 'CGPA (0–10)' : 'Percentage (0–100)';
+    $('convValue').placeholder = mode === 'cgpa' ? '8.5' : '76';
+    $('convResultLabel').textContent = mode === 'cgpa' ? 'Your percentage' : 'Your CGPA';
+
+    var resultEl = $('convResult');
+    var subEl = $('convSub');
+    lastConvPlain = '';
+    $('convShareBtn').href = 'https://wa.me/?text=';
+
+    var inRange = mode === 'cgpa'
+      ? (Number.isFinite(v) && v >= 0 && v <= 10)
+      : (Number.isFinite(v) && v >= 0 && v <= 100);
+    if (!inRange) {
+      resultEl.textContent = '—';
+      subEl.textContent = mode === 'cgpa' ? 'Enter a CGPA between 0 and 10.' : 'Enter a percentage between 0 and 100.';
+      return null;
+    }
+
+    var result, formulaText, resultText, plainInput, extra = '';
+    if (mode === 'cgpa') {
+      plainInput = 'CGPA ' + numLabel(v);
+      if (formula === 'vtu') {
+        formulaText = 'Percentage = (CGPA − 0.75) × 9.5';
+        result = (v - 0.75) * 9.5;
+        if (result < 0) {
+          resultText = '0.00%';
+          resultEl.textContent = resultText;
+          subEl.textContent = formulaText + ' — below 0.75 CGPA this formula does not apply.';
+          lastConvPlain = plainInput + ' = ' + resultText + ' (' + formulaText + ')';
+          $('convShareBtn').href = 'https://wa.me/?text=' + encodeURIComponent('My conversion: ' + lastConvPlain + ' — via Student Free Tools Hub');
+          return 0;
+        }
+      } else {
+        formulaText = 'Percentage = CGPA × 9.5';
+        result = v * 9.5;
+      }
+      resultText = result.toFixed(2) + '%';
+    } else {
+      plainInput = 'Percentage ' + numLabel(v) + '%';
+      if (formula === 'vtu') {
+        formulaText = 'CGPA = (Percentage ÷ 9.5) + 0.75';
+        result = v / 9.5 + 0.75;
+      } else {
+        formulaText = 'CGPA = Percentage ÷ 9.5';
+        result = v / 9.5;
+        if (result > 10) extra = ' — above 10, your university may cap it at 10';
+      }
+      resultText = result.toFixed(2);
+    }
+
+    resultEl.textContent = resultText;
+    subEl.textContent = formulaText + extra;
+    lastConvPlain = plainInput + ' = ' + resultText + ' (' + formulaText + ')';
+    $('convShareBtn').href = 'https://wa.me/?text=' + encodeURIComponent('My conversion: ' + lastConvPlain + ' — via Student Free Tools Hub');
+    return result;
+  }
+
+  $('convModeCgpaBtn').addEventListener('click', function () {
+    convState.mode = 'cgpa';
+    calculateConverter();
+  });
+  $('convModePctBtn').addEventListener('click', function () {
+    convState.mode = 'pct';
+    calculateConverter();
+  });
+  $('convValue').addEventListener('input', calculateConverter);
+  $('convFormula').addEventListener('change', calculateConverter);
+  $('convCopyBtn').addEventListener('click', function () {
+    if (lastConvPlain) copyText(lastConvPlain, 'Conversion copied.');
+    else showToast('Enter a value first.');
+  });
+
+  /* ================================================================
+     Percentage calculator (marks % + increase/decrease)
+     ================================================================ */
+
+  var pctState = store.percent || { obtained: 456, total: 500, old: 400, new: 456 };
+
+  function divisionLabel(p) {
+    if (p >= 75) return 'Distinction range';
+    if (p >= 60) return 'First division range';
+    if (p >= 50) return 'Second division range';
+    if (p >= 40) return 'Pass range';
+    return 'Below pass range';
+  }
+
+  function calculatePercent() {
+    var obtained = Number($('pctObtained').value);
+    var total = Number($('pctTotal').value);
+    var oldV = Number($('chgOld').value);
+    var newV = Number($('chgNew').value);
+    store.percent = { obtained: obtained, total: total, old: oldV, new: newV };
+    saveStore();
+
+    if (Number.isFinite(obtained) && Number.isFinite(total) && total > 0 && obtained >= 0 && obtained <= total) {
+      var p = (obtained / total) * 100;
+      $('pctValue').textContent = p.toFixed(1) + '%';
+      $('pctGradeSub').textContent = divisionLabel(p) + ' (approx.)';
+      $('pctFraction').textContent = numLabel(obtained) + ' / ' + numLabel(total);
+    } else {
+      $('pctValue').textContent = '—';
+      $('pctGradeSub').textContent = (Number.isFinite(obtained) && Number.isFinite(total) && obtained > total)
+        ? 'Obtained marks cannot be more than total marks.'
+        : 'Enter obtained and total marks.';
+      $('pctFraction').textContent = '—';
+    }
+
+    if (Number.isFinite(oldV) && oldV > 0 && Number.isFinite(newV) && newV >= 0) {
+      var change = ((newV - oldV) / oldV) * 100;
+      $('chgValue').textContent = (change > 0 ? '+' : '') + change.toFixed(1) + '%';
+      $('chgSub').textContent = change > 0
+        ? 'increase from ' + numLabel(oldV) + ' to ' + numLabel(newV)
+        : (change < 0 ? 'decrease from ' + numLabel(oldV) + ' to ' + numLabel(newV) : 'no change');
+    } else {
+      $('chgValue').textContent = '—';
+      $('chgSub').textContent = 'Old value must be greater than 0.';
+    }
+  }
+
+  ['pctObtained', 'pctTotal', 'chgOld', 'chgNew'].forEach(function (id) {
+    $(id).addEventListener('input', calculatePercent);
+  });
+
+  $('pctCopyBtn').addEventListener('click', function () {
+    var lines = [];
+    if ($('pctValue').textContent !== '—') {
+      lines.push('Percentage: ' + $('pctValue').textContent + ' (' + $('pctFraction').textContent + ' marks)');
+    }
+    if ($('chgValue').textContent !== '—') {
+      lines.push('Change: ' + $('chgValue').textContent + ' — ' + $('chgSub').textContent);
+    }
+    if (lines.length) copyText(lines.join('\n'), 'Results copied.');
+    else showToast('Enter values first.');
+  });
+
   /* ---------------- init ---------------- */
 
   // CGPA
@@ -754,6 +971,32 @@
   if (store.wordText) $('wordText').value = store.wordText;
   calculateWords();
 
+  // Marks-needed planner
+  $('planCurrent').value = plannerState.current;
+  $('planTarget').value = plannerState.target;
+  $('planDoneCredits').value = plannerState.done;
+  $('planSemCredits').value = plannerState.sem;
+  calculatePlanner();
+
+  // CGPA <-> percentage converter
+  $('convValue').value = convState.value;
+  $('convFormula').value = convState.formula || 'mult';
+  calculateConverter();
+
+  // Percentage calculator
+  $('pctObtained').value = pctState.obtained;
+  $('pctTotal').value = pctState.total;
+  $('chgOld').value = pctState.old;
+  $('chgNew').value = pctState.new;
+  calculatePercent();
+
+  /* Offline support (PWA): register the service worker over http(s). */
+  if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* offline is a bonus, never fatal */ });
+    });
+  }
+
   /* Test/automation hook */
   window.StudentTools = {
     getState: function () {
@@ -761,7 +1004,12 @@
         activeTool: activeTool,
         sgpa: cgpaState.lastSgpa || null,
         attendancePercent: $('attPercent').textContent,
-        emiMonthly: $('emiMonthly').textContent
+        emiMonthly: $('emiMonthly').textContent,
+        plannerNeeded: $('planNeededSgpa').textContent,
+        plannerSub: $('planNeededSub').textContent,
+        convertResult: $('convResult').textContent,
+        percentValue: $('pctValue').textContent,
+        changeValue: $('chgValue').textContent
       };
     }
   };
